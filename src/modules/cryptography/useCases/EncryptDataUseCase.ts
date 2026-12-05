@@ -4,6 +4,7 @@ import { inject, injectable } from 'tsyringe';
 import { DateData } from '../entities/DateData';
 import { IntegerData } from '../entities/IntegerData';
 import { StringData } from '../entities/StringData';
+import {CpfData} from '../entities/CpfData';
 import { BaseRepositoryInterface } from '../repositories/BaseRepositoryInterface';
 import { ClientRepositoryInterface } from '../repositories/ClientRepositoryInterface';
 import { TableRepositoryInterface } from '../repositories/TableRepositoryInterface';
@@ -93,10 +94,16 @@ export class EncryptDataUseCase {
     switch (type) {
       case 'STRING':
         value = value as string;
-        const strObj = new StringData(value, token);
-        const strCrypt = decrypt ? strObj.decrypt() : strObj.crypt();
-
-        return strCrypt;
+        if(value.length == 11 && !isNaN(Number(value))){
+            const cpfObj = new CpfData(value,token);
+            const cpfCrypt = decrypt ? cpfObj.decrypt(value) : cpfObj.crypt();
+            return cpfCrypt;
+        }
+        else{
+          const strObj = new StringData(value, token);
+          const strCrypt = decrypt ? strObj.decrypt() : strObj.crypt();
+          return strCrypt;
+      }
 
       case 'INT':
         value = value as number;
